@@ -25,7 +25,7 @@ Status data courtesy of [aprs.fi](https://aprs.fi/).
 
 ### Using this for your own station
 
-Change the constants at the top of `server/aprs-status.php` and the `ENDPOINT` in `index.html`. Get your **own** aprs.fi API key (log in at aprs.fi, then My account); aprs.fi's terms require one key per user. If you plan to distribute an application built on this, contact aprs.fi first, as its terms ask.
+Change the constants at the top of `server/aprs-status.php` and the `ENDPOINT` in `index.html`. Get your **own** aprs.fi API key (log in at aprs.fi, then My account); aprs.fi's terms require one key per user. Keep the click-only design: don't add page-load fetches, timers, or scheduled jobs that query aprs.fi. If you plan to distribute an application built on this, contact aprs.fi first, as its terms ask.
 
 Server setup, as root:
 
