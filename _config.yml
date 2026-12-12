@@ -6,6 +6,5 @@ url: https://kj7t.github.io
 
 exclude:
   - README.md
-  - scripts/
   - .github/
   - server/

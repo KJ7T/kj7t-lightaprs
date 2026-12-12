@@ -29,16 +29,16 @@ title: LightAPRS Digi & iGate
 <div class="status-box">
   <div class="status-row">
     <span class="status-label">Digipeater (RF)</span>
-    <span id="rf-pill" class="pill">Checking</span>
-    <span id="rf-text" class="status-text">Status needs JavaScript.</span>
+    <span id="rf-pill" class="pill">Not checked</span>
+    <span id="rf-text" class="status-text">Click <strong>Check now</strong> to get the current status.</span>
   </div>
   <div class="status-row">
     <span class="status-label">iGate (internet)</span>
-    <span id="ig-pill" class="pill">Checking</span>
-    <span id="ig-text" class="status-text">Status needs JavaScript.</span>
+    <span id="ig-pill" class="pill">Not checked</span>
+    <span id="ig-text" class="status-text">Click <strong>Check now</strong> to get the current status.</span>
   </div>
   <div class="status-foot">
-    <span id="checked">&nbsp;</span>
+    <span id="checked">Status data courtesy of <a href="https://aprs.fi/">aprs.fi</a>.</span>
     <button id="refresh" type="button">Check now</button>
   </div>
 </div>
@@ -47,13 +47,18 @@ title: LightAPRS Digi & iGate
   <li><a href="{{ "/about.html" | relative_url }}"><strong>About This Digi &amp; iGate</strong></a> — what it is, what it does, and how the status lights work</li>
 </ul>
 
-<p>Live packets: <a href="https://aprs.fi/?c=raw&amp;call=KJ7T">raw packets for KJ7T on aprs.fi</a>.</p>
+<p>Live packets: <a href="https://aprs.fi/?c=raw&amp;call=KJ7T">raw packets for KJ7T on aprs.fi</a>. Status data courtesy of <a href="https://aprs.fi/">aprs.fi</a>.</p>
 
 <p>Questions about this station can be directed to KJ7T at tsalzer@pm.me or via my <a href="https://www.qrz.com/db/KJ7T">QRZ page</a>.</p>
 
 <script>
 (function () {
-  var GREEN_MIN = 75, AMBER_MIN = 180, MONITOR_STALE_MIN = 60;
+  // Asks for status only when the visitor clicks "Check now". Nothing runs on
+  // page load or on a timer, per aprs.fi's API terms. The server reuses an
+  // answer for 10 minutes, so repeat clicks don't reach aprs.fi.
+  var ENDPOINT = "https://kj7t.net/aprs-status.php";
+  var GREEN_MIN = 75, AMBER_MIN = 180;
+  var CREDIT = ' Status data courtesy of <a href="https://aprs.fi/">aprs.fi</a>.';
 
   function ago(sec) {
     var m = Math.round(sec / 60);
@@ -74,7 +79,7 @@ title: LightAPRS Digi & iGate
     if (!entry || !entry.last_heard) {
       pill.className = "pill";
       pill.textContent = "No data";
-      text.textContent = "Waiting for the first report.";
+      text.textContent = "Not heard recently on aprs.fi.";
       return;
     }
     var age = Date.now() / 1000 - entry.last_heard;
@@ -84,30 +89,33 @@ title: LightAPRS Digi & iGate
     text.textContent = "Last heard " + ago(age) + (extra || "") + ".";
   }
 
-  function load() {
-    fetch("{{ "/status.json" | relative_url }}?t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.json(); })
+  var button = document.getElementById("refresh");
+  var checked = document.getElementById("checked");
+
+  function check() {
+    button.disabled = true;
+    button.textContent = "Checking…";
+    fetch(ENDPOINT, { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (s) {
         show("rf", s.rf, s.rf && s.rf.via ? ", via iGate " + s.rf.via : "");
         show("ig", s.igate, "");
-        var checked = document.getElementById("checked");
-        var checkedAge = Date.now() / 1000 - (s.checked || 0);
-        if (!s.checked) {
-          checked.innerHTML = '<span class="status-warn">The status check hasn’t run yet.</span>';
-        } else if (checkedAge > MONITOR_STALE_MIN * 60) {
-          checked.innerHTML = '<span class="status-warn">Status last checked ' + ago(checkedAge) + ', so these lights may be out of date.</span>';
+        if (s.source === "stale") {
+          checked.innerHTML = '<span class="status-warn">aprs.fi didn’t answer, so this is the last good check, from ' +
+            clock(s.checked) + '.</span>' + CREDIT;
         } else {
-          checked.textContent = "Checked " + clock(s.checked) + ".";
+          checked.innerHTML = "Checked " + clock(s.checked) + "." + CREDIT;
         }
       })
       .catch(function () {
-        document.getElementById("rf-text").textContent = "Couldn't load status.";
-        document.getElementById("ig-text").textContent = "Couldn't load status.";
+        checked.innerHTML = '<span class="status-warn">Couldn’t get status right now. Please try again in a few minutes.</span>' + CREDIT;
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = "Check now";
       });
   }
 
-  document.getElementById("refresh").addEventListener("click", load);
-  load();
-  setInterval(load, 5 * 60 * 1000);
+  button.addEventListener("click", check);
 })();
 </script>

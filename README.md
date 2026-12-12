@@ -15,9 +15,27 @@ Green means heard in the last 75 minutes, amber up to 3 hours, red longer.
 
 ## How it works
 
-`.github/workflows/status.yml` runs `scripts/check_status.py` about every 15 minutes. The script asks the aprs.fi API about `KJ7T` and `KJ7T-IG`, updates `status.json`, and the workflow commits it. `index.html` reads `status.json` in the visitor's browser.
+Nothing polls aprs.fi in the background. aprs.fi's API terms ask that data be requested only when a user actually needs it, so the page asks only when a visitor clicks **Check now**.
 
-The aprs.fi API key is stored as the repository secret `APRSFI_KEY`. It never appears in the page or the repo.
+- `index.html` calls `https://kj7t.net/aprs-status.php` when the button is clicked. It does nothing on page load or on a timer.
+- `server/aprs-status.php` runs on KJ7T's own web server (Apache with PHP, plus the curl extension). It asks the aprs.fi API about `KJ7T` and `KJ7T-IG` only, takes no input, reuses an answer for 10 minutes, backs off exponentially when aprs.fi fails (serving the last good answer meanwhile), sends a User-Agent naming this project, and allows cross-site requests only from `https://kj7t.github.io`.
+- The aprs.fi API key is in `/etc/kj7t/aprsfi.key` on the server (owner `root`, group `www-data`, mode 640), outside the web folder. It never appears in the page or the repo.
+
+Status data courtesy of [aprs.fi](https://aprs.fi/).
+
+### Using this for your own station
+
+Change the constants at the top of `server/aprs-status.php` and the `ENDPOINT` in `index.html`. Get your **own** aprs.fi API key (log in at aprs.fi, then My account); aprs.fi's terms require one key per user. If you plan to distribute an application built on this, contact aprs.fi first, as its terms ask.
+
+Server setup, as root:
+
+```
+install -d -m 750 -o root -g www-data /etc/kj7t
+read -rsp "Paste your aprs.fi API key, then press Enter: " K; echo; printf '%s\n' "$K" > /etc/kj7t/aprsfi.key; unset K
+chown root:www-data /etc/kj7t/aprsfi.key; chmod 640 /etc/kj7t/aprsfi.key
+install -d -m 750 -o www-data -g www-data /var/cache/kj7t-aprs
+cp server/aprs-status.php /var/www/html/ && chmod 644 /var/www/html/aprs-status.php
+```
 
 ## Gateway setup
 

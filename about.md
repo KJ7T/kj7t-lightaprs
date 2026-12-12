@@ -21,12 +21,14 @@ Every 30 minutes it also sends a beacon over its internet connection only, as th
 
 ## How the status lights work
 
-About every 15 minutes, a scheduled job asks the aprs.fi API when the station was last heard, and the [status page]({{ "/" | relative_url }}) shows the result.
+The [status page]({{ "/" | relative_url }}) doesn't check anything on its own. When you click **Check now**, it asks a small script on KJ7T's server, which asks the [aprs.fi](https://aprs.fi/) API when the station was last heard. The script reuses an answer for 10 minutes, so repeat clicks don't add load on aprs.fi, and if aprs.fi doesn't answer, the page says so and shows the last good check.
 
 - **Digipeater (RF)** uses KJ7T's RF beacon, as received by other stations' iGates. If it goes quiet, the radio side has a problem.
 - **iGate (internet)** uses the KJ7T-IG object, which only arrives if the gateway's own internet connection to APRS-IS is working.
 
-Green means heard in the last 75 minutes, amber up to 3 hours, and red longer. Because the two are watched separately, the page can show that the digipeater is working even while the iGate has lost its internet connection, or the reverse.
+Green means heard in the last 75 minutes, amber up to 3 hours, and red longer.
+
+Status data courtesy of [aprs.fi](https://aprs.fi/). Because the two are watched separately, the page can show that the digipeater is working even while the iGate has lost its internet connection, or the reverse.
 
 ## Hardware and software
 
