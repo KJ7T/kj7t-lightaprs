@@ -1,0 +1,10 @@
+title: LightAPRS Digi & iGate
+description: KJ7T's 1-watt VHF fill-in APRS digipeater and iGate at Mason Lake, Washington.
+theme: minima
+baseurl: /kj7t-lightaprs
+url: https://kj7t.github.io
+
+exclude:
+  - README.md
+  - scripts/
+  - .github/

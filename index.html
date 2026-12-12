@@ -1,75 +1,55 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KJ7T LightAPRS Digi &amp; iGate — Status</title>
+---
+layout: default
+title: LightAPRS Digi & iGate
+---
 <style>
-  :root {
-    --bg: #0f1720; --card: #17212c; --text: #e6edf3; --muted: #9aa7b4;
-    --green: #2ea043; --amber: #d29922; --red: #da3633; --grey: #6e7681;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
-  h1 { font-size: 1.7rem; margin: 0 0 4px; }
-  .sub { color: var(--muted); margin: 0 0 28px; }
-  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-  .card { background: var(--card); border-radius: 10px; padding: 18px 20px; }
-  .card h2 { font-size: 1.05rem; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
-  .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--grey); flex: none; }
-  .dot.green { background: var(--green); box-shadow: 0 0 8px var(--green); }
-  .dot.amber { background: var(--amber); }
-  .dot.red { background: var(--red); }
-  .state { font-size: 1.25rem; font-weight: 600; margin: 0 0 4px; }
-  .detail { color: var(--muted); font-size: 0.92rem; margin: 0; }
-  .detail code { color: var(--text); font-size: 0.85rem; word-break: break-all; }
-  .note { color: var(--muted); font-size: 0.9rem; margin-top: 28px; }
-  .warn { background: #3a2a0a; color: #f0c674; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; display: none; }
-  a { color: #58a6ff; }
-  button {
-    margin-top: 20px; background: #21303f; color: var(--text); border: 1px solid #30414f;
-    border-radius: 6px; padding: 6px 14px; font: inherit; cursor: pointer;
-  }
+  .status-box { border: 1px solid #e3e3e3; border-radius: 8px; background: #f6f7f8; padding: 14px 18px; margin: 20px 0; }
+  .status-row { display: flex; align-items: center; gap: 16px; padding: 8px 0; }
+  .status-row + .status-row { border-top: 1px solid #e3e3e3; }
+  .status-label { width: 150px; flex: none; font-weight: 600; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; flex: none; min-width: 112px; justify-content: center;
+          padding: 4px 14px; border-radius: 999px; border: 1px solid #ccc; background: #eee; color: #555; font-weight: 600; }
+  .pill::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+  .pill.green { background: #dcf5e3; border-color: #9ad9ab; color: #1a7f37; }
+  .pill.amber { background: #fff4d6; border-color: #e8c66a; color: #9a6700; }
+  .pill.red { background: #fde2e1; border-color: #f0a5a1; color: #c62a22; }
+  .status-text { color: #555; flex: 1; }
+  .status-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 10px; border-top: 1px solid #e3e3e3; color: #777; font-size: 0.9em; }
+  .status-foot button { background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 6px 14px; font: inherit; cursor: pointer; color: #111; }
+  .status-warn { color: #9a6700; }
+  @media (max-width: 600px) { .status-row { flex-wrap: wrap; } .status-label { width: auto; } }
 </style>
-</head>
-<body>
-<main>
-  <h1>KJ7T LightAPRS Digi &amp; iGate</h1>
-  <p class="sub">1-watt VHF fill-in digipeater and iGate, Mason Lake, Washington (CN87)</p>
 
-  <div id="warn" class="warn"></div>
+<h1>KJ7T LightAPRS Digi &amp; iGate</h1>
 
-  <div class="grid">
-    <section class="card">
-      <h2><span id="rf-dot" class="dot"></span> Digipeater (RF)</h2>
-      <p id="rf-state" class="state">Checking…</p>
-      <p id="rf-detail" class="detail">Status needs JavaScript.</p>
-    </section>
-    <section class="card">
-      <h2><span id="ig-dot" class="dot"></span> iGate (internet)</h2>
-      <p id="ig-state" class="state">Checking…</p>
-      <p id="ig-detail" class="detail">Status needs JavaScript.</p>
-    </section>
+<p style="font-size: 1.4em;">A 1-watt VHF fill-in digipeater and iGate at Mason Lake, Washington, operated by KJ7T.</p>
+
+<p>This page is maintained by KJ7T as the off-site status page for the LightAPRS gateway. It watches the digipeater and the iGate separately, because each can fail without the other.</p>
+
+<div class="status-box">
+  <div class="status-row">
+    <span class="status-label">Digipeater (RF)</span>
+    <span id="rf-pill" class="pill">Checking</span>
+    <span id="rf-text" class="status-text">Status needs JavaScript.</span>
   </div>
+  <div class="status-row">
+    <span class="status-label">iGate (internet)</span>
+    <span id="ig-pill" class="pill">Checking</span>
+    <span id="ig-text" class="status-text">Status needs JavaScript.</span>
+  </div>
+  <div class="status-foot">
+    <span id="checked">&nbsp;</span>
+    <button id="refresh" type="button">Check now</button>
+  </div>
+</div>
 
-  <button id="refresh" type="button">Check now</button>
+<ul>
+  <li><a href="{{ "/about.html" | relative_url }}"><strong>About This Digi &amp; iGate</strong></a> — what it is, what it does, and how the status lights work</li>
+</ul>
 
-  <p class="note">
-    <strong>How this works:</strong> every 15 minutes or so, a scheduled job asks
-    <a href="https://aprs.fi/info/a/KJ7T">aprs.fi</a> when KJ7T was last heard.
-    The <em>Digipeater</em> light uses KJ7T's RF beacon as received by other stations'
-    iGates. The <em>iGate</em> light uses a beacon the gateway sends only over its
-    own internet connection, so the two can fail independently.
-    Green: heard in the last 75 minutes. Amber: up to 3 hours. Red: longer.
-    <br><br>
-    <a href="https://aprs.fi/?c=raw&amp;call=KJ7T">Raw packets for KJ7T on aprs.fi</a> ·
-    <a href="https://kj7t.github.io/">KJ7T home</a>
-  </p>
-</main>
+<p>Live packets: <a href="https://aprs.fi/?c=raw&amp;call=KJ7T">raw packets for KJ7T on aprs.fi</a>.</p>
+
+<p>Questions about this station can be directed to KJ7T at tsalzer@pm.me or via my <a href="https://www.qrz.com/db/KJ7T">QRZ page</a>.</p>
 
 <script>
 (function () {
@@ -77,59 +57,52 @@
 
   function ago(sec) {
     var m = Math.round(sec / 60);
-    if (m < 1) return "just now";
+    if (m < 1) return "under a minute ago";
     if (m < 60) return m + " min ago";
     var h = Math.floor(m / 60), r = m % 60;
     if (h < 48) return h + " h " + (r ? r + " min " : "") + "ago";
     return Math.floor(h / 24) + " days ago";
   }
 
-  function local(ts) {
-    return new Date(ts * 1000).toLocaleString([], {
-      month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
-    });
+  function clock(ts) {
+    return new Date(ts * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   }
 
   function show(prefix, entry, extra) {
-    var dot = document.getElementById(prefix + "-dot");
-    var state = document.getElementById(prefix + "-state");
-    var detail = document.getElementById(prefix + "-detail");
+    var pill = document.getElementById(prefix + "-pill");
+    var text = document.getElementById(prefix + "-text");
     if (!entry || !entry.last_heard) {
-      dot.className = "dot";
-      state.textContent = "No data yet";
-      detail.textContent = "Waiting for the first report.";
+      pill.className = "pill";
+      pill.textContent = "No data";
+      text.textContent = "Waiting for the first report.";
       return;
     }
     var age = Date.now() / 1000 - entry.last_heard;
     var cls = age <= GREEN_MIN * 60 ? "green" : age <= AMBER_MIN * 60 ? "amber" : "red";
-    dot.className = "dot " + cls;
-    state.textContent = cls === "green" ? "Working" : cls === "amber" ? "Quiet" : "Not heard";
-    detail.innerHTML = "Last heard " + ago(age) + " (" + local(entry.last_heard) + ")" + (extra || "");
+    pill.className = "pill " + cls;
+    pill.textContent = cls === "green" ? "Online" : cls === "amber" ? "Quiet" : "Offline";
+    text.textContent = "Last heard " + ago(age) + (extra || "") + ".";
   }
 
   function load() {
-    fetch("status.json?t=" + Date.now(), { cache: "no-store" })
+    fetch("{{ "/status.json" | relative_url }}?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (s) {
-        var via = s.rf && s.rf.via ? "<br>via iGate <code>" + s.rf.via + "</code>" : "";
-        show("rf", s.rf, via);
+        show("rf", s.rf, s.rf && s.rf.via ? ", via iGate " + s.rf.via : "");
         show("ig", s.igate, "");
-        var warn = document.getElementById("warn");
+        var checked = document.getElementById("checked");
         var checkedAge = Date.now() / 1000 - (s.checked || 0);
-        if (!s.checked || checkedAge > MONITOR_STALE_MIN * 60) {
-          warn.style.display = "block";
-          warn.textContent = s.checked
-            ? "The status check last ran " + ago(checkedAge) + ", so these lights may be out of date."
-            : "The status check hasn't run yet.";
+        if (!s.checked) {
+          checked.innerHTML = '<span class="status-warn">The status check hasn’t run yet.</span>';
+        } else if (checkedAge > MONITOR_STALE_MIN * 60) {
+          checked.innerHTML = '<span class="status-warn">Status last checked ' + ago(checkedAge) + ', so these lights may be out of date.</span>';
         } else {
-          warn.style.display = "none";
+          checked.textContent = "Checked " + clock(s.checked) + ".";
         }
       })
       .catch(function () {
-        document.getElementById("rf-state").textContent = "Unavailable";
-        document.getElementById("ig-state").textContent = "Unavailable";
-        document.getElementById("rf-detail").textContent = "Couldn't load status.json.";
-        document.getElementById("ig-detail").textContent = "Couldn't load status.json.";
+        document.getElementById("rf-text").textContent = "Couldn't load status.";
+        document.getElementById("ig-text").textContent = "Couldn't load status.";
       });
   }
 
@@ -138,5 +111,3 @@
   setInterval(load, 5 * 60 * 1000);
 })();
 </script>
-</body>
-</html>
