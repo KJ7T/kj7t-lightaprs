@@ -1,7 +1,11 @@
 {
   "station": "KJ7T",
   "igate_object": "KJ7T-IG",
-  "checked": 0,
-  "rf": {},
+  "checked": 1797101075,
+  "rf": {
+    "last_heard": 1797099768,
+    "via": "KB7UVC",
+    "path": "WIDE1-1,qAR,KB7UVC"
+  },
   "igate": {}
 }
