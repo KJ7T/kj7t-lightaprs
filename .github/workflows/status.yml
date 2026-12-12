@@ -1,10 +1,8 @@
 name: Check LightAPRS status
 
 on:
-  schedule:
-    # Every 15 minutes, off the top of the hour. GitHub runs these best-effort,
-    # so real spacing is often 15 to 30 minutes.
-    - cron: "4,19,34,49 * * * *"
+  # Background schedule removed Dec 12 2026 to follow aprs.fi's API terms
+  # (request data only when a user actually asks). Manual runs only.
   workflow_dispatch:
 
 permissions:
